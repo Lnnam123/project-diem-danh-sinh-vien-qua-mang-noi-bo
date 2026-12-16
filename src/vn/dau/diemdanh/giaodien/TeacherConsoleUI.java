@@ -61,7 +61,7 @@ public class TeacherConsoleUI {
 
         while (tiepTuc) {
             inMenu(out);
-            out.print("👉 Lựa chọn chức năng [0-6]: ");
+            out.print("> Lựa chọn chức năng [0-6]: ");
             String choice = "";
             try {
                 choice = in.readLine();
@@ -85,7 +85,7 @@ public class TeacherConsoleUI {
                     out.println("Đang tắt ứng dụng và đóng máy chủ...");
                     tiepTuc = false;
                 }
-                default -> out.println("⚠️ Lựa chọn không hợp lệ, vui lòng chọn từ 0 đến 6.");
+                default -> out.println("[CẢNH BÁO] Lựa chọn không hợp lệ, vui lòng chọn từ 0 đến 6.");
             }
         }
     }
@@ -113,24 +113,24 @@ public class TeacherConsoleUI {
             Path path = Paths.get(pathStr.strip());
             Map<String, SinhVien> ds = storage.docDanhSachLop(path);
             service.napDanhSachLop(ds);
-            out.printf("✅ Đã nạp thành công %d sinh viên từ file: %s%n", ds.size(), path.toString());
+            out.printf("[OK] Đã nạp thành công %d sinh viên từ file: %s%n", ds.size(), path.toString());
         } catch (DiemDanhException e) {
-            out.println("❌ Lỗi nạp danh sách: " + e.getMessage());
+            out.println("[LỖI] Lỗi nạp danh sách: " + e.getMessage());
         } catch (Exception e) {
-            out.println("❌ Lỗi không xác định: " + e.getMessage());
+            out.println("[LỖI] Lỗi không xác định: " + e.getMessage());
         }
     }
 
     private void xuLyMoPhien(BufferedReader in, PrintStream out) {
         try {
             if (service.layTongSoLop() == 0) {
-                out.println("⚠️ Cảnh báo: Danh sách lớp hiện đang rỗng. Hãy nạp danh sách lớp (menu 1) trước!");
+                out.println("[CẢNH BÁO] Danh sách lớp hiện đang rỗng. Hãy nạp danh sách lớp (menu 1) trước!");
             }
 
             out.print("Nhập mã phiên điểm danh (ví dụ: P01): ");
             String maPhien = in.readLine();
             if (maPhien == null || maPhien.strip().isEmpty()) {
-                out.println("❌ Mã phiên không được để trống!");
+                out.println("[LỖI] Mã phiên không được để trống!");
                 return;
             }
 
@@ -140,27 +140,27 @@ public class TeacherConsoleUI {
             try {
                 thoiLuong = Integer.parseInt(thoiLuongStr.strip());
             } catch (Exception e) {
-                out.println("❌ Thời lượng phải là số nguyên dương!");
+                out.println("[LỖI] Thời lượng phải là số nguyên dương!");
                 return;
             }
 
             KetQua kq = service.moPhien(maPhien.strip(), thoiLuong);
             if (kq.isThanhCong()) {
-                out.printf("✅ %s (Mã phiên: %s, Thời lượng: %d phút)%n", kq.thongDiep(), maPhien.strip(), thoiLuong);
+                out.printf("[OK] %s (Mã phiên: %s, Thời lượng: %d phút)%n", kq.thongDiep(), maPhien.strip(), thoiLuong);
             } else {
-                out.printf("❌ Thất bại: %s%n", kq.thongDiep());
+                out.printf("[LỖI] Thất bại: %s%n", kq.thongDiep());
             }
         } catch (Exception e) {
-            out.println("❌ Lỗi mở phiên: " + e.getMessage());
+            out.println("[LỖI] Lỗi mở phiên: " + e.getMessage());
         }
     }
 
     private void xuLyDongPhien(PrintStream out) {
         KetQua kq = service.dongPhien();
         if (kq.isThanhCong()) {
-            out.printf("✅ %s%n", kq.thongDiep());
+            out.printf("[OK] %s%n", kq.thongDiep());
         } else {
-            out.printf("❌ Thất bại: %s%n", kq.thongDiep());
+            out.printf("[LỖI] Thất bại: %s%n", kq.thongDiep());
         }
     }
 
@@ -192,14 +192,14 @@ public class TeacherConsoleUI {
                 out.printf(" - %s | %s | %s%n", sv.maSV(), sv.hoTen(), sv.lop());
             }
         } else if (tongSo > 0) {
-            out.println("🎉 Toàn bộ sinh viên đã điểm danh có mặt đầy đủ!");
+            out.println("[OK] Toàn bộ sinh viên đã điểm danh có mặt đầy đủ!");
         }
     }
 
     private void xuLyXuatKetQuaBuoi(BufferedReader in, PrintStream out) {
         Optional<PhienDiemDanh> optPhien = service.getPhienHienTai();
         if (optPhien.isEmpty()) {
-            out.println("❌ Chưa có phiên điểm danh nào để xuất kết quả.");
+            out.println("[LỖI] Chưa có phiên điểm danh nào để xuất kết quả.");
             return;
         }
 
@@ -216,9 +216,9 @@ public class TeacherConsoleUI {
             Set<String> setCoMat = service.getSetMaSVCoMat();
 
             storage.xuatKetQuaBuoi(path, phien, dsLop, setCoMat);
-            out.printf("✅ Đã xuất kết quả thành công ra tệp: %s%n", path.toString());
+            out.printf("[OK] Đã xuất kết quả thành công ra tệp: %s%n", path.toString());
         } catch (Exception e) {
-            out.println("❌ Lỗi xuất kết quả: " + e.getMessage());
+            out.println("[LỖI] Lỗi xuất kết quả: " + e.getMessage());
         }
     }
 
@@ -233,7 +233,7 @@ public class TeacherConsoleUI {
 
             List<BuoiDiemDanh> dsBuoi = storage.docLichSuCacBuoi(dir);
             if (dsBuoi.isEmpty()) {
-                out.println("⚠️ Không tìm thấy file buổi điểm danh (.csv) nào trong thư mục: " + dir);
+                out.println("[CẢNH BÁO] Không tìm thấy file buổi điểm danh (.csv) nào trong thư mục: " + dir);
                 return;
             }
 
@@ -245,7 +245,7 @@ public class TeacherConsoleUI {
             int tongSoBuoiMonHoc = Math.max(cauHinh.tongSoBuoi(), dsBuoi.size());
             int tongSoTietMonHoc = tongSoBuoiMonHoc * soTietMoiBuoi;
 
-            out.printf("📄 Đọc cấu hình môn học từ '%s': %s - %s | %d buổi x %d tiết = %d tiết (Ngưỡng: >= %.1f%%)%n",
+            out.printf("[THÔNG TIN] Đọc cấu hình môn học từ '%s': %s - %s | %d buổi x %d tiết = %d tiết (Ngưỡng: >= %.1f%%)%n",
                     cauHinhPath, cauHinh.maMonHoc(), cauHinh.tenMonHoc(),
                     tongSoBuoiMonHoc, soTietMoiBuoi, tongSoTietMonHoc, cauHinh.nguongCanhBao());
 
@@ -256,9 +256,9 @@ public class TeacherConsoleUI {
             out.printf("%n=== KẾT QUẢ THỐNG KÊ CHUYÊN CẦN CẢ KỲ (Đã học: %d/%d buổi | %d tiết/buổi | Tổng: %d tiết) ===%n",
                     dsBuoi.size(), tongSoBuoiMonHoc, soTietMoiBuoi, tongSoTietMonHoc);
             if (dsCanhBao.isEmpty()) {
-                out.printf("✅ Tuyệt vời: Không có sinh viên nào vắng >= %.1f%% tổng số tiết!%n", cauHinh.nguongCanhBao());
+                out.printf("[OK] Không có sinh viên nào vắng >= %.1f%% tổng số tiết!%n", cauHinh.nguongCanhBao());
             } else {
-                out.printf("⚠️ CẢNH BÁO: Phát hiện %d sinh viên vắng >= %.1f%% số tiết:%n", dsCanhBao.size(), cauHinh.nguongCanhBao());
+                out.printf("[CẢNH BÁO] Phát hiện %d sinh viên vắng >= %.1f%% số tiết:%n", dsCanhBao.size(), cauHinh.nguongCanhBao());
                 out.printf("%-10s %-22s %-10s %-11s %-12s %-10s%n",
                         "Mã SV", "Họ Tên", "Lớp", "Buổi vắng", "Tiết vắng", "Tỷ lệ vắng");
                 out.println("-----------------------------------------------------------------------------");
@@ -272,7 +272,7 @@ public class TeacherConsoleUI {
                 }
             }
         } catch (Exception e) {
-            out.println("❌ Lỗi thống kê cả kỳ: " + e.getMessage());
+            out.println("[LỖI] Lỗi thống kê cả kỳ: " + e.getMessage());
         }
     }
 
@@ -294,14 +294,14 @@ public class TeacherConsoleUI {
 
         try {
             server.start();
-            System.out.println("🚀 Máy chủ điểm danh TCP đã khởi động thành công trên cổng 8888.");
+            System.out.println("[OK] Máy chủ điểm danh TCP đã khởi động thành công trên cổng 8888.");
             ui.start();
         } catch (Exception e) {
-            System.err.println("❌ Lỗi máy chủ: " + e.getMessage());
+            System.err.println("[LỖI] Lỗi máy chủ: " + e.getMessage());
         } finally {
             server.stop();
             phienManager.shutdown();
-            System.out.println("🛑 Hệ thống đã dừng an toàn.");
+            System.out.println("Hệ thống đã dừng an toàn.");
         }
     }
 }
