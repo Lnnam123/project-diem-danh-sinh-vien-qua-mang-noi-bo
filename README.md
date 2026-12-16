@@ -8,17 +8,27 @@
 
 ---
 
-## 1. Giới thiệu bài toán
+## 1. Giới thiệu bài toán & Bảng 15 chức năng (F01–F15)
 
 Hệ thống điểm danh lớp học qua mạng nội bộ hoạt động theo mô hình **Client–Server qua TCP Socket** (cổng mặc định `8888`) trên mạng cục bộ phòng học (LAN / Wi-Fi).
 
-### Các tính năng chính (15 / 15 chức năng F01–F15)
-- **Quản lý phiên điểm danh & hẹn giờ tự động (F03, F04):** Mở/đóng phiên điểm danh với thời lượng tùy chỉnh, tự động đóng phiên khi hết hạn bằng `ScheduledExecutorService`, hủy hẹn giờ an toàn khi đóng sớm.
-- **Máy chủ TCP đa luồng & Giao thức văn bản UTF-8 (F06, F07, F08):** Xử lý đồng thời nhiều sinh viên bằng bể luồng cố định `ExecutorService` (15 luồng), bộ lệnh văn bản `DIEMDANH`, `STATUS`, `PING` phân tích bằng `switch expression`.
-- **Chống trùng mã sinh viên & Chống gửi hộ qua IP (F05, F14):** Ghi nhận nguyên tử bằng `ConcurrentHashMap.newKeySet()` và khóa `1 IP – 1 Mã SV` (chuẩn hóa IPv6 loopback `::1` → `127.0.0.1`).
-- **Lưu trữ & Xuất dữ liệu CSV chuẩn UTF-8 (F02, F11):** Nạp danh sách lớp, lưu cấu hình số buổi/số tiết môn học (`data/cau-hinh-mon-hoc.csv`) và xuất bảng kết quả từng buổi ra `data/ket-qua/`.
-- **Thống kê Java Streams & Cảnh báo chuyên cần cả kỳ (F09, F10, F15):** Lọc danh sách sinh viên vắng mặt, thống kê tỷ lệ có mặt/vắng từng buổi và tự động quét lịch sử nhiều buổi CSV để cảnh báo sinh viên vắng $\ge 20\%$ tổng số tiết của môn học.
-- **Giao diện dòng lệnh & Đóng gói JAR (F12, F13):** Ứng dụng Console tiếng Việt UTF-8 cho Giảng viên (`TeacherConsoleUI`) và Sinh viên (`StudentClient` hỗ trợ cả truyền tham số lẫn nhập tương tác), đóng gói thành 2 tệp JAR độc lập.
+| Mã | Tên chức năng | Phân loại | Kỹ thuật Java 21 chính | Người phụ trách | Trạng thái |
+| :--- | :--- | :---: | :--- | :--- | :---: |
+| **F01** | Mô hình dữ liệu bất biến & Ngoại lệ tự định nghĩa | Phần lõi | `record`, `enum`, `sealed interface`, Custom Exception | Lê Nhật Nam | Hoàn thành |
+| **F02** | Đọc danh sách lớp từ tệp CSV (UTF-8) | Phần lõi | `BufferedReader`, `Files`, `Map`, `try-with-resources` | Lê Nhật Nam | Hoàn thành |
+| **F03** | Quản lý vòng đời phiên điểm danh (mở / đóng) | Phần lõi | `volatile`, `synchronized`, `Optional`, `LocalDateTime` | Lê Nhật Nam | Hoàn thành |
+| **F04** | Luồng hẹn giờ tự động đóng phiên & hủy khi đóng sớm | Phần lõi | `ScheduledExecutorService`, `ScheduledFuture` | Lê Nhật Nam | Hoàn thành |
+| **F05** | Ghi nhận điểm danh & Chống trùng lặp mã sinh viên | Phần lõi | `ConcurrentHashMap.newKeySet()`, `CopyOnWriteArrayList` | Lê Nhật Nam | Hoàn thành |
+| **F06** | Giao thức văn bản TCP & Bộ phân tích lệnh | Phần lõi | `switch expression`, `Arrays.stream()`, `GiaoThucException` | Võ Thị Thu Trinh | Hoàn thành |
+| **F07** | Máy chủ TCP đa luồng qua bể luồng cố định | Phần lõi | `ServerSocket`, `ExecutorService` (15 luồng), `Runnable` | Võ Thị Thu Trinh | Hoàn thành |
+| **F08** | Máy khách TCP phía sinh viên (tham số & tương tác) | Phần lõi | `Socket`, `PrintWriter` (autoFlush), `Scanner`, UTF-8 | Võ Thị Thu Trinh | Hoàn thành |
+| **F09** | Tổng hợp danh sách sinh viên vắng mặt | Phải làm | Java Streams API (`filter`, `sorted`, `toList`) | Lê Nhật Nam | Hoàn thành |
+| **F10** | Thống kê số lượng & tỷ lệ có mặt / vắng buổi học | Phải làm | Java Streams, `LinkedHashMap`, xử lý biên sĩ số = 0 | Lê Nhật Nam | Hoàn thành |
+| **F11** | Xuất bảng kết quả điểm danh buổi học ra tệp CSV | Phải làm | `PrintWriter`, `Files.createDirectories`, UTF-8 | Lê Nhật Nam | Hoàn thành |
+| **F12** | Giao diện điều khiển Console Giảng viên (Menu 0–6) | Phải làm | `TeacherConsoleUI`, `BufferedReader`, `PrintStream` | Võ Thị Thu Trinh | Hoàn thành |
+| **F13** | Đóng gói tệp JAR độc lập & kịch bản chạy `.bat` | Phải làm | `jar`, `MANIFEST.MF`, `chay-server.bat`, `chay-client.bat` | Cả nhóm | Hoàn thành |
+| **F14** | Chống gian lận gửi hộ theo địa chỉ IP (`1 IP – 1 SV`) | Mở rộng | `ConcurrentHashMap.putIfAbsent`, chuẩn hóa IPv6 `::1` | Võ Thị Thu Trinh | Hoàn thành |
+| **F15** | Thống kê chuyên cần cả kỳ & Cảnh báo vắng $\ge 20\%$ (theo số buổi & số tiết CSV) | Mở rộng | `Files.list`, Streams, `Comparator`, `cau-hinh-mon-hoc.csv` | Lê Nhật Nam | Hoàn thành |
 
 ---
 
