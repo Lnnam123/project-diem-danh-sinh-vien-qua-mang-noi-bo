@@ -22,6 +22,7 @@ test-sources.txt
 .idea/
 *.iml
 .vscode/
+.agents/
 
 # OS generated files
 Thumbs.db
