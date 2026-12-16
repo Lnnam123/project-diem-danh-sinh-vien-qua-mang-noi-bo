@@ -150,4 +150,23 @@ class CsvStorageServiceTest {
         assertTrue(dsBuoi.get(0).danhSachMaSVCoMat().contains("SV01"));
         assertFalse(dsBuoi.get(0).danhSachMaSVCoMat().contains("SV02"));
     }
+
+    @Test
+    @DisplayName("Lưu và đọc lại tệp CSV cấu hình số buổi học và số tiết mỗi buổi")
+    void luuVaDocCauHinhMonHocCsv() throws DiemDanhException {
+        Path cauHinhFile = tempDir.resolve("cau-hinh-mon-hoc.csv");
+        vn.dau.diemdanh.model.CauHinhMonHoc cauHinhGoc =
+                new vn.dau.diemdanh.model.CauHinhMonHoc("AJP20101", "Lap trinh Java nang cao", 15, 3, 20.0);
+
+        storageService.luuCauHinhMonHoc(cauHinhFile, cauHinhGoc);
+
+        assertTrue(Files.exists(cauHinhFile));
+        var optDocLai = storageService.docCauHinhMonHoc(cauHinhFile);
+        assertTrue(optDocLai.isPresent());
+        assertEquals("AJP20101", optDocLai.get().maMonHoc());
+        assertEquals(15, optDocLai.get().tongSoBuoi());
+        assertEquals(3, optDocLai.get().soTietMoiBuoi());
+        assertEquals(45, optDocLai.get().tongSoTiet());
+        assertEquals(20.0, optDocLai.get().nguongCanhBao());
+    }
 }

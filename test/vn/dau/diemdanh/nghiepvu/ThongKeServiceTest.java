@@ -116,4 +116,38 @@ class ThongKeServiceTest {
         assertEquals(20.0, canhBao.get(1).tiLeVang());
         assertEquals(80.0, canhBao.get(1).tiLeChuyenCan());
     }
+
+    @Test
+    @DisplayName("F15: Thống kê chuyên cần theo tổng số buổi môn học và số tiết mỗi buổi (15 buổi x 3 tiết = 45 tiết)")
+    void thongKeChuyenCanTheoSoTietVaTongSoBuoiMonHoc() {
+        SinhVien sv1 = new SinhVien("SV01", "Nguyễn Văn A", "24CT1");
+        SinhVien sv2 = new SinhVien("SV02", "Trần Thị B", "24CT1");
+        SinhVien sv3 = new SinhVien("SV03", "Lê Văn C", "24CT1");
+        SinhVien sv4 = new SinhVien("SV04", "Phạm Thị D", "24CT1");
+        List<SinhVien> dsLop = List.of(sv1, sv2, sv3, sv4);
+
+        // Mới học 4 buổi trong tổng số 15 buổi (mỗi buổi 3 tiết -> tổng 45 tiết)
+        // SV01: vắng 0 buổi (0/45 = 0.0%) -> không cảnh báo
+        // SV02: vắng 1 buổi (3/45 = 6.7%) -> không cảnh báo (tránh báo động giả so với 1/4 = 25%)
+        // SV03: vắng 3 buổi (9/45 = 20.0%) -> chạm ngưỡng cảnh báo
+        // SV04: vắng 4 buổi (12/45 = 26.7%) -> vượt ngưỡng cảnh báo
+        var b1 = new vn.dau.diemdanh.model.BuoiDiemDanh("P01", java.time.LocalDate.now(), Set.of("SV01", "SV02"), dsLop);
+        var b2 = new vn.dau.diemdanh.model.BuoiDiemDanh("P02", java.time.LocalDate.now(), Set.of("SV01", "SV02"), dsLop);
+        var b3 = new vn.dau.diemdanh.model.BuoiDiemDanh("P03", java.time.LocalDate.now(), Set.of("SV01", "SV02"), dsLop);
+        var b4 = new vn.dau.diemdanh.model.BuoiDiemDanh("P04", java.time.LocalDate.now(), Set.of("SV01", "SV03"), dsLop);
+
+        List<vn.dau.diemdanh.model.CanhBaoChuyenCan> canhBao =
+                thongKeService.thongKeChuyenCanCaKy(List.of(b1, b2, b3, b4), 20.0, 15, 3);
+
+        assertEquals(2, canhBao.size(), "Chỉ SV04 (26.7%) và SV03 (20.0%) đạt ngưỡng cảnh báo >= 20%");
+        assertEquals("SV04", canhBao.get(0).maSV());
+        assertEquals(15, canhBao.get(0).tongSoBuoi());
+        assertEquals(4, canhBao.get(0).soBuoiVang());
+        assertEquals(26.7, canhBao.get(0).tiLeVang());
+
+        assertEquals("SV03", canhBao.get(1).maSV());
+        assertEquals(15, canhBao.get(1).tongSoBuoi());
+        assertEquals(3, canhBao.get(1).soBuoiVang());
+        assertEquals(20.0, canhBao.get(1).tiLeVang());
+    }
 }

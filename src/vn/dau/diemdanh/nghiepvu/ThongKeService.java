@@ -57,8 +57,26 @@ public class ThongKeService {
         if (danhSachCacBuoi == null || danhSachCacBuoi.isEmpty()) {
             return List.of();
         }
+        return thongKeChuyenCanCaKy(danhSachCacBuoi, nguongTiLeVang, danhSachCacBuoi.size(), 1);
+    }
 
-        int tongSoBuoi = danhSachCacBuoi.size();
+    /**
+     * F15 (Mở rộng): Thống kê chuyên cần cả kỳ theo tổng số buổi môn học và số tiết mỗi buổi.
+     * Công thức: Tỷ lệ vắng (%) = (soBuoiVang * soTietMoiBuoi) / (tongSoBuoiMonHoc * soTietMoiBuoi) * 100.
+     */
+    public List<CanhBaoChuyenCan> thongKeChuyenCanCaKy(
+            List<BuoiDiemDanh> danhSachCacBuoi,
+            double nguongTiLeVang,
+            int tongSoBuoiMonHoc,
+            int soTietMoiBuoi
+    ) {
+        if (danhSachCacBuoi == null || danhSachCacBuoi.isEmpty()) {
+            return List.of();
+        }
+
+        int tongSoBuoi = tongSoBuoiMonHoc > 0 ? tongSoBuoiMonHoc : danhSachCacBuoi.size();
+        int tietMoiBuoi = soTietMoiBuoi > 0 ? soTietMoiBuoi : 1;
+        long tongSoTiet = (long) tongSoBuoi * tietMoiBuoi;
 
         // Thu thập danh sách sinh viên duy nhất
         Map<String, SinhVien> mapSV = new LinkedHashMap<>();
@@ -75,7 +93,8 @@ public class ThongKeService {
                     long soBuoiVang = danhSachCacBuoi.stream()
                             .filter(buoi -> buoi.danhSachMaSVCoMat() == null || !buoi.danhSachMaSVCoMat().contains(sv.maSV()))
                             .count();
-                    double tiLeVang = tongSoBuoi > 0 ? ((double) soBuoiVang / tongSoBuoi) * 100.0 : 0.0;
+                    long soTietVang = soBuoiVang * tietMoiBuoi;
+                    double tiLeVang = tongSoTiet > 0 ? ((double) soTietVang / tongSoTiet) * 100.0 : 0.0;
                     tiLeVang = Math.round(tiLeVang * 10.0) / 10.0;
                     double tiLeChuyenCan = Math.round((100.0 - tiLeVang) * 10.0) / 10.0;
                     return new CanhBaoChuyenCan(

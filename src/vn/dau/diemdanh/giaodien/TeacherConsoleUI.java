@@ -16,6 +16,7 @@ import vn.dau.diemdanh.luutru.CsvStorageService;
 import vn.dau.diemdanh.mang.DiemDanhServer;
 import vn.dau.diemdanh.model.BuoiDiemDanh;
 import vn.dau.diemdanh.model.CanhBaoChuyenCan;
+import vn.dau.diemdanh.model.CauHinhMonHoc;
 import vn.dau.diemdanh.model.PhienDiemDanh;
 import vn.dau.diemdanh.model.SinhVien;
 import vn.dau.diemdanh.nghiepvu.ChongGianLanService;
@@ -236,19 +237,38 @@ public class TeacherConsoleUI {
                 return;
             }
 
-            ThongKeService tkService = new ThongKeService();
-            List<CanhBaoChuyenCan> dsCanhBao = tkService.thongKeChuyenCanCaKy(dsBuoi, 20.0);
+            Path cauHinhPath = Paths.get("data/cau-hinh-mon-hoc.csv");
+            CauHinhMonHoc cauHinh = storage.docCauHinhMonHoc(cauHinhPath)
+                    .orElse(new CauHinhMonHoc("AJP20101", "Lap trinh Java nang cao", Math.max(dsBuoi.size(), 15), 3, 20.0));
 
-            out.printf("%n=== KẾT QUẢ THỐNG KÊ CHUYÊN CẦN CẢ KỲ (%d buổi) ===%n", dsBuoi.size());
+            int soTietMoiBuoi = cauHinh.soTietMoiBuoi();
+            int tongSoBuoiMonHoc = Math.max(cauHinh.tongSoBuoi(), dsBuoi.size());
+            int tongSoTietMonHoc = tongSoBuoiMonHoc * soTietMoiBuoi;
+
+            out.printf("📄 Đọc cấu hình môn học từ '%s': %s - %s | %d buổi x %d tiết = %d tiết (Ngưỡng: >= %.1f%%)%n",
+                    cauHinhPath, cauHinh.maMonHoc(), cauHinh.tenMonHoc(),
+                    tongSoBuoiMonHoc, soTietMoiBuoi, tongSoTietMonHoc, cauHinh.nguongCanhBao());
+
+            ThongKeService tkService = new ThongKeService();
+            List<CanhBaoChuyenCan> dsCanhBao = tkService.thongKeChuyenCanCaKy(
+                    dsBuoi, cauHinh.nguongCanhBao(), tongSoBuoiMonHoc, soTietMoiBuoi);
+
+            out.printf("%n=== KẾT QUẢ THỐNG KÊ CHUYÊN CẦN CẢ KỲ (Đã học: %d/%d buổi | %d tiết/buổi | Tổng: %d tiết) ===%n",
+                    dsBuoi.size(), tongSoBuoiMonHoc, soTietMoiBuoi, tongSoTietMonHoc);
             if (dsCanhBao.isEmpty()) {
-                out.println("✅ Tuyệt vời: Không có sinh viên nào vắng quá 20% số buổi!");
+                out.printf("✅ Tuyệt vời: Không có sinh viên nào vắng >= %.1f%% tổng số tiết!%n", cauHinh.nguongCanhBao());
             } else {
-                out.printf("⚠️ CẢNH BÁO: Phát hiện %d sinh viên vắng >= 20%% số buổi:%n", dsCanhBao.size());
-                out.printf("%-10s %-22s %-10s %-12s %-10s%n", "Mã SV", "Họ Tên", "Lớp", "Vắng/Tổng", "Tỷ lệ vắng");
-                out.println("------------------------------------------------------------------");
+                out.printf("⚠️ CẢNH BÁO: Phát hiện %d sinh viên vắng >= %.1f%% số tiết:%n", dsCanhBao.size(), cauHinh.nguongCanhBao());
+                out.printf("%-10s %-22s %-10s %-11s %-12s %-10s%n",
+                        "Mã SV", "Họ Tên", "Lớp", "Buổi vắng", "Tiết vắng", "Tỷ lệ vắng");
+                out.println("-----------------------------------------------------------------------------");
                 for (CanhBaoChuyenCan cb : dsCanhBao) {
-                    out.printf("%-10s %-22s %-10s %2d/%-9d %5.1f%%%n",
-                            cb.maSV(), cb.hoTen(), cb.lop(), cb.soBuoiVang(), cb.tongSoBuoi(), cb.tiLeVang());
+                    int soTietVang = cb.soBuoiVang() * soTietMoiBuoi;
+                    out.printf("%-10s %-22s %-10s %2d/%-8d %3d/%-8d %5.1f%%%n",
+                            cb.maSV(), cb.hoTen(), cb.lop(),
+                            cb.soBuoiVang(), cb.tongSoBuoi(),
+                            soTietVang, tongSoTietMonHoc,
+                            cb.tiLeVang());
                 }
             }
         } catch (Exception e) {

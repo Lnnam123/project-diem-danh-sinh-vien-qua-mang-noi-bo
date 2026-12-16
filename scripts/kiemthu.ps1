@@ -53,6 +53,9 @@ if ($null -eq $JavaFiles -or $JavaFiles.Count -eq 0) {
 $JavaFiles | ForEach-Object { Resolve-Path -Relative $_.FullName } | Out-File -FilePath $SourcesFile -Encoding ascii
 
 $JavacArgs = @(
+    '-J-Dfile.encoding=UTF-8',
+    '-J-Dstdout.encoding=UTF-8',
+    '-J-Dstderr.encoding=UTF-8',
     '-encoding', 'UTF-8',
     '-cp', 'bin;lib/*',
     '-d', 'bin',
@@ -63,11 +66,11 @@ $CompileProcess = Start-Process -FilePath 'javac' -ArgumentList $JavacArgs -NoNe
 
 $CompileOutput = ''
 if (Test-Path 'C:\Users\Nam\AppData\Local\Temp\javac_out.txt') {
-    $CompileOutput += (Get-Content 'C:\Users\Nam\AppData\Local\Temp\javac_out.txt' -Raw)
+    $CompileOutput += (Get-Content 'C:\Users\Nam\AppData\Local\Temp\javac_out.txt' -Raw -Encoding UTF8)
     Remove-Item 'C:\Users\Nam\AppData\Local\Temp\javac_out.txt' -Force -ErrorAction SilentlyContinue
 }
 if (Test-Path 'C:\Users\Nam\AppData\Local\Temp\javac_err.txt') {
-    $CompileOutput += (Get-Content 'C:\Users\Nam\AppData\Local\Temp\javac_err.txt' -Raw)
+    $CompileOutput += (Get-Content 'C:\Users\Nam\AppData\Local\Temp\javac_err.txt' -Raw -Encoding UTF8)
     Remove-Item 'C:\Users\Nam\AppData\Local\Temp\javac_err.txt' -Force -ErrorAction SilentlyContinue
 }
 
@@ -105,6 +108,12 @@ Write-Log ('[3/3] Thực thi kiểm thử JUnit 5 (Số lần lặp: ' + $Times 
 $TongLanDat = 0
 $CoLoi = $false
 
+$JavaBin = if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe'))) {
+    Join-Path $env:JAVA_HOME 'bin\java.exe'
+} else {
+    'java'
+}
+
 for ($i = 1; $i -le $Times; $i++) {
     Write-Log ''
     Write-Log '--------------------------------------------------------------------------------'
@@ -112,15 +121,15 @@ for ($i = 1; $i -le $Times; $i++) {
     Write-Log '--------------------------------------------------------------------------------'
 
     $TestOutFile = ('C:\Users\Nam\AppData\Local\Temp\junit_test_' + $i + '.txt')
-    $TestProcess = Start-Process -FilePath 'java' -ArgumentList @('-jar', $JunitJarPath, 'execute', '--class-path', 'bin', '--scan-class-path', '--disable-banner', '--disable-ansi-colors') -NoNewWindow -PassThru -Wait -RedirectStandardOutput $TestOutFile -RedirectStandardError ($TestOutFile + '.err')
+    $TestProcess = Start-Process -FilePath $JavaBin -ArgumentList @('-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-jar', $JunitJarPath, 'execute', '--class-path', 'bin', '--scan-class-path', '--fail-if-no-tests', '--disable-banner', '--disable-ansi-colors') -NoNewWindow -PassThru -Wait -RedirectStandardOutput $TestOutFile -RedirectStandardError ($TestOutFile + '.err')
 
     $TestOutput = ''
     if (Test-Path $TestOutFile) {
-        $TestOutput += (Get-Content $TestOutFile -Raw)
+        $TestOutput += (Get-Content $TestOutFile -Raw -Encoding UTF8)
         Remove-Item $TestOutFile -Force -ErrorAction SilentlyContinue
     }
     if (Test-Path ($TestOutFile + '.err')) {
-        $TestOutput += (Get-Content ($TestOutFile + '.err') -Raw)
+        $TestOutput += (Get-Content ($TestOutFile + '.err') -Raw -Encoding UTF8)
         Remove-Item ($TestOutFile + '.err') -Force -ErrorAction SilentlyContinue
     }
 

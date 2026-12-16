@@ -14,9 +14,11 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import vn.dau.diemdanh.exception.DiemDanhException;
 import vn.dau.diemdanh.model.BuoiDiemDanh;
+import vn.dau.diemdanh.model.CauHinhMonHoc;
 import vn.dau.diemdanh.model.PhienDiemDanh;
 import vn.dau.diemdanh.model.SinhVien;
 import vn.dau.diemdanh.model.TrangThaiDiemDanh;
@@ -169,5 +171,71 @@ public class CsvStorageService {
         }
 
         return ketQua;
+    }
+
+    /**
+     * Đọc cấu hình số buổi học và số tiết mỗi buổi từ tệp CSV (ví dụ: data/cau-hinh-mon-hoc.csv).
+     */
+    public Optional<CauHinhMonHoc> docCauHinhMonHoc(Path csvPath) throws DiemDanhException {
+        if (csvPath == null || !Files.exists(csvPath)) {
+            return Optional.empty();
+        }
+
+        try (BufferedReader reader = Files.newBufferedReader(csvPath, StandardCharsets.UTF_8)) {
+            String line;
+            int lineNum = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNum++;
+                line = line.strip();
+                if (line.isEmpty() || (lineNum == 1 && line.toLowerCase().contains("mamonhoc"))) {
+                    continue;
+                }
+
+                String[] parts = line.split(",", -1);
+                if (parts.length < 5) {
+                    throw new DiemDanhException("Dòng " + lineNum + " sai định dạng tệp cấu hình môn học CSV: " + line);
+                }
+
+                String maMonHoc = parts[0].strip();
+                String tenMonHoc = parts[1].strip();
+                int tongSoBuoi = Integer.parseInt(parts[2].strip());
+                int soTietMoiBuoi = Integer.parseInt(parts[3].strip());
+                double nguongCanhBao = Double.parseDouble(parts[4].strip());
+
+                return Optional.of(new CauHinhMonHoc(maMonHoc, tenMonHoc, tongSoBuoi, soTietMoiBuoi, nguongCanhBao));
+            }
+            return Optional.empty();
+        } catch (IllegalArgumentException e) {
+            throw new DiemDanhException("Dữ liệu cấu hình môn học trong CSV không hợp lệ: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new DiemDanhException("Lỗi I/O khi đọc tệp cấu hình môn học CSV: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Lưu cấu hình số buổi học và số tiết mỗi buổi ra tệp CSV chuẩn UTF-8.
+     */
+    public void luuCauHinhMonHoc(Path csvPath, CauHinhMonHoc cauHinh) throws DiemDanhException {
+        if (csvPath == null || cauHinh == null) {
+            throw new DiemDanhException("Đường dẫn hoặc cấu hình môn học không được null");
+        }
+
+        try {
+            if (csvPath.getParent() != null) {
+                Files.createDirectories(csvPath.getParent());
+            }
+
+            try (PrintWriter writer = new PrintWriter(Files.newBufferedWriter(csvPath, StandardCharsets.UTF_8))) {
+                writer.println("maMonHoc,tenMonHoc,tongSoBuoi,soTietMoiBuoi,nguongCanhBao");
+                writer.printf("%s,%s,%d,%d,%.1f%n",
+                        cauHinh.maMonHoc(),
+                        cauHinh.tenMonHoc(),
+                        cauHinh.tongSoBuoi(),
+                        cauHinh.soTietMoiBuoi(),
+                        cauHinh.nguongCanhBao());
+            }
+        } catch (IOException e) {
+            throw new DiemDanhException("Lỗi I/O khi lưu tệp cấu hình môn học CSV: " + e.getMessage(), e);
+        }
     }
 }
